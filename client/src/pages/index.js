@@ -1,0 +1,5 @@
+export { default as India } from './India'
+export { default as Abroad } from './Abroad'
+export { default as Exams } from './Exams'
+export { default as Booking } from './Booking'
+export { default as Reviews } from './Reviews'

@@ -5,6 +5,8 @@ const leadSchema = new mongoose.Schema(
     name: { type: String, required: true, trim: true },
     phone: { type: String, required: true, trim: true },
     email: { type: String, trim: true, lowercase: true },
+    collegeId: { type: mongoose.Schema.Types.ObjectId, ref: 'College' },
+    collegeName: { type: String, trim: true },
     state: { type: String, trim: true },
     courseInterest: { type: String, trim: true },
     preferredLocation: { type: String, trim: true },

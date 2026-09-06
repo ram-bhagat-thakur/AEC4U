@@ -17,16 +17,16 @@ function escapeRegex(value) {
 router.get('/', async (req, res) => {
   const filter = {};
   const { page, limit, skip } = parsePagination(req.query);
-  const exactFilters = ['country', 'state', 'course', 'intakeMonth'];
+  const textFilters = ['country', 'state', 'course', 'intakeMonth'];
   const aliases = { intake: 'intakeMonth' };
 
-  exactFilters.forEach((field) => {
+  textFilters.forEach((field) => {
     const value = req.query[field] || req.query[Object.keys(aliases).find((key) => aliases[key] === field)];
-    if (value) filter[field] = new RegExp(`^${escapeRegex(value.trim())}$`, 'i');
+    if (value && value.trim()) filter[field] = new RegExp(escapeRegex(value.trim()), 'i');
   });
-  if (req.query.stream) filter.stream = new RegExp(`^${escapeRegex(req.query.stream.trim())}$`, 'i');
-  if (req.query.collegeType) filter.collegeType = new RegExp(`^${escapeRegex(req.query.collegeType.trim())}$`, 'i');
-  if (req.query.type) filter.collegeType = new RegExp(`^${escapeRegex(req.query.type.trim())}$`, 'i');
+  if (req.query.stream && req.query.stream.trim()) filter.stream = new RegExp(escapeRegex(req.query.stream.trim()), 'i');
+  if (req.query.collegeType && req.query.collegeType.trim()) filter.collegeType = new RegExp(escapeRegex(req.query.collegeType.trim()), 'i');
+  if (req.query.type && req.query.type.trim()) filter.collegeType = new RegExp(escapeRegex(req.query.type.trim()), 'i');
 
   if (req.query.search && req.query.search.trim()) {
     const search = new RegExp(escapeRegex(req.query.search.trim()), 'i');

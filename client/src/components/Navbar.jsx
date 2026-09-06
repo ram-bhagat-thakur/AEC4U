@@ -20,7 +20,7 @@ function Navbar() {
   const [searchError, setSearchError] = useState('')
   const [noticeCount, setNoticeCount] = useState(0)
 
-  const isActive = (path) => path === '/' ? location.pathname === '/' : location.pathname.startsWith(path)
+  const isActive = (path) => location.pathname === path
   const linkClass = (path) => `transition ${isActive(path) ? 'text-teal-dark' : 'text-navy/70 hover:text-teal-dark'}`
 
   useEffect(() => {

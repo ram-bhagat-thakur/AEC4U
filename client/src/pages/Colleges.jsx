@@ -15,7 +15,7 @@ function Colleges() {
   useEffect(() => {
     const controller = new AbortController()
     const params = new URLSearchParams({ page: String(page), limit: '9' })
-    Object.entries(filters).forEach(([key, value]) => { if (value) params.set(key === 'maxBudget' ? 'maxBudget' : key, value) })
+    Object.entries(filters).forEach(([key, value]) => { if (value.trim()) params.set(key === 'maxBudget' ? 'maxBudget' : key, value.trim()) })
     fetch(`${API_URL}/colleges?${params}`, { signal: controller.signal }).then((response) => response.ok ? response.json() : Promise.reject(new Error('Unable to load colleges'))).then(setData).catch((requestError) => { if (requestError.name !== 'AbortError') setError(requestError.message) }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
   }, [filters, page])

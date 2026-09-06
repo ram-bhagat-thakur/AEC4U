@@ -10,7 +10,7 @@ function HeaderTopBar() {
           <a className="flex items-center gap-1.5 hover:text-teal" href="tel:+919876543210"><PhoneCall size={14} className="text-teal" /> Hotline: +91 98765 43210</a>
           <a className="flex items-center gap-1.5 hover:text-teal" href="https://wa.me/919876543210" target="_blank" rel="noopener noreferrer"><MessageCircle size={14} className="text-teal" /> WhatsApp us</a>
           <a className="hidden items-center gap-1.5 hover:text-teal sm:flex" href="mailto:hello@educationconsultancyforyou.com"><Mail size={14} className="text-teal" /> hello@educationconsultancyforyou.com</a>
-          <a className="hidden hover:text-teal lg:inline" href="https://www.nmc.org.in" target="_blank" rel="noopener noreferrer">NMC portal</a>
+          <Link className="hidden hover:text-teal lg:inline" to="/notices">Latest Notices</Link>
           <Link className="text-teal hover:text-white" to="/book">Free consultation <span aria-hidden="true">&rarr;</span></Link>
         </div>
       </div>

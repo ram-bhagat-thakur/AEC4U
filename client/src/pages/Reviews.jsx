@@ -105,7 +105,7 @@ function Reviews() {
               Your story could help another family ask a better question.
             </p>
             <button className="mt-6 inline-flex items-center text-sm font-bold text-teal" type="button" onClick={() => setModalOpen(true)}>
-              Share your experience{" "}
+              Submit Review{" "}
               <ArrowRight className="ml-1 inline" size={15} />
             </button>
             <button className="mt-4 flex items-center gap-2 text-sm font-bold text-white/70 hover:text-teal" type="button" onClick={sharePage}>

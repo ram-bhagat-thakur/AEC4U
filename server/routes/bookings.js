@@ -37,4 +37,10 @@ router.patch('/:id', requireAdmin, async (req, res) => {
   return res.json(lead);
 });
 
+router.delete('/:id', requireAdmin, async (req, res) => {
+  const lead = await Lead.findByIdAndDelete(req.params.id);
+  if (!lead) return res.status(404).json({ message: 'Lead not found' });
+  return res.status(204).send();
+});
+
 module.exports = router;

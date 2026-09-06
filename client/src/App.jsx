@@ -7,7 +7,11 @@ import AdminProtectedRoute from "./pages/AdminProtectedRoute";
 import Tools from "./pages/Tools";
 import Colleges from "./pages/Colleges";
 import Notices from "./pages/Notices";
+import NoticeDetail from "./pages/NoticeDetail";
 import CollegeDetail from "./pages/CollegeDetail";
+import About from "./pages/About";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import Terms from "./pages/Terms";
 import Layout from "./components/Layout";
 
 function Placeholder({ title }) {
@@ -102,7 +106,7 @@ function App() {
         path="/notices/:id"
         element={
           <Layout>
-            <Placeholder title="Notice details are coming next." />
+            <NoticeDetail />
           </Layout>
         }
       />
@@ -122,6 +126,9 @@ function App() {
           </Layout>
         }
       />
+      <Route path="/about" element={<Layout><About /></Layout>} />
+      <Route path="/privacy-policy" element={<Layout><PrivacyPolicy /></Layout>} />
+      <Route path="/terms" element={<Layout><Terms /></Layout>} />
       <Route path="/admin/login" element={<AdminLogin />} />
       <Route
         path="/admin/dashboard"

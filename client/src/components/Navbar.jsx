@@ -1,17 +1,11 @@
-import { Bell, ChevronDown, Compass, LoaderCircle, Menu, Search, X } from 'lucide-react'
+import { Bell, Compass, LoaderCircle, Menu, Search, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
-const menuGroups = [
-  { label: 'Study in India', links: [['Medical & MBBS', '/india'], ['Engineering', '/india'], ['Management & Law', '/india']] },
-  { label: 'Study Abroad', links: [['Russia & Georgia', '/abroad'], ['Kazakhstan & Asia', '/abroad'], ['UK, USA & Canada', '/abroad']] },
-]
-
 function Navbar() {
   const location = useLocation()
   const navigate = useNavigate()
-  const [openMenu, setOpenMenu] = useState(null)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [search, setSearch] = useState('')
@@ -79,7 +73,6 @@ function Navbar() {
 
   function closeMobile() {
     setMobileOpen(false)
-    setOpenMenu(null)
   }
 
   return (
@@ -91,10 +84,8 @@ function Navbar() {
         </Link>
 
         <div className="hidden items-center gap-7 text-sm font-semibold xl:flex">
-          {menuGroups.map((group) => <div className="relative" key={group.label}>
-            <button type="button" className={`flex items-center gap-1 ${group.links.some(([, path]) => isActive(path)) ? 'text-teal-dark' : 'text-navy/70 hover:text-teal-dark'}`} onClick={() => setOpenMenu(openMenu === group.label ? null : group.label)} aria-expanded={openMenu === group.label}>{group.label} <ChevronDown size={15} /></button>
-            {openMenu === group.label && <div className="absolute left-0 top-9 w-56 rounded-2xl border border-navy/5 bg-white p-2 shadow-2xl shadow-navy/10">{group.links.map(([label, path]) => <Link className={`block rounded-xl px-3 py-2.5 hover:bg-teal/10 ${isActive(path) ? 'bg-teal/10 text-teal-dark' : ''}`} to={path} key={label} onClick={() => setOpenMenu(null)}>{label}</Link>)}</div>}
-          </div>)}
+          <Link to="/colleges" className={linkClass('/colleges')}>Study in India</Link>
+          <Link to="/abroad" className={linkClass('/abroad')}>Study Abroad</Link>
           <Link to="/exams" className={linkClass('/exams')}>Exam Hub</Link>
           <Link to="/colleges" className={linkClass('/colleges')}>College Finder</Link>
         </div>
@@ -107,7 +98,7 @@ function Navbar() {
 
         <button type="button" className="rounded-lg p-2 lg:hidden" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle navigation menu" aria-expanded={mobileOpen}>{mobileOpen ? <X /> : <Menu />}</button>
       </div>
-      {mobileOpen && <div className="absolute left-6 right-6 top-full mt-1 rounded-2xl border border-navy/5 bg-white p-4 shadow-2xl lg:hidden"><div className="grid gap-1 font-semibold">{menuGroups.flatMap((group) => group.links).map(([label, path]) => <Link to={path} className={`rounded-xl px-3 py-3 hover:bg-teal/10 ${isActive(path) ? 'bg-teal/10 text-teal-dark' : ''}`} key={label} onClick={closeMobile}>{label}</Link>)}<Link to="/exams" className={`rounded-xl px-3 py-3 hover:bg-teal/10 ${isActive('/exams') ? 'bg-teal/10 text-teal-dark' : ''}`} onClick={closeMobile}>Exam Hub</Link><Link to="/colleges" className={`rounded-xl px-3 py-3 hover:bg-teal/10 ${isActive('/colleges') ? 'bg-teal/10 text-teal-dark' : ''}`} onClick={closeMobile}>College Finder</Link><button type="button" className="mt-1 flex items-center gap-2 rounded-xl border border-navy/10 px-3 py-3 text-left" onClick={() => { closeMobile(); openSearch() }}><Search size={16} /> Search colleges</button><Link to="/notices" className={`rounded-xl px-3 py-3 ${isActive('/notices') ? 'bg-teal/10 text-teal-dark' : ''}`} onClick={closeMobile}>Announcements {noticeCount > 0 && <span className="ml-1 rounded-full bg-teal px-2 py-0.5 text-xs text-navy">{noticeCount}</span>}</Link><Link to="/book" className="mt-2 rounded-xl bg-navy px-3 py-3 text-center text-white" onClick={closeMobile}>Book a consultation</Link></div></div>}
+      {mobileOpen && <div className="absolute left-6 right-6 top-full mt-1 rounded-2xl border border-navy/5 bg-white p-4 shadow-2xl lg:hidden"><div className="grid gap-1 font-semibold"><Link to="/colleges" className={`rounded-xl px-3 py-3 hover:bg-teal/10 ${isActive('/colleges') ? 'bg-teal/10 text-teal-dark' : ''}`} onClick={closeMobile}>Study in India</Link><Link to="/abroad" className={`rounded-xl px-3 py-3 hover:bg-teal/10 ${isActive('/abroad') ? 'bg-teal/10 text-teal-dark' : ''}`} onClick={closeMobile}>Study Abroad</Link><Link to="/exams" className={`rounded-xl px-3 py-3 hover:bg-teal/10 ${isActive('/exams') ? 'bg-teal/10 text-teal-dark' : ''}`} onClick={closeMobile}>Exam Hub</Link><Link to="/colleges" className={`rounded-xl px-3 py-3 hover:bg-teal/10 ${isActive('/colleges') ? 'bg-teal/10 text-teal-dark' : ''}`} onClick={closeMobile}>College Finder</Link><button type="button" className="mt-1 flex items-center gap-2 rounded-xl border border-navy/10 px-3 py-3 text-left" onClick={() => { closeMobile(); openSearch() }}><Search size={16} /> Search colleges</button><Link to="/notices" className={`rounded-xl px-3 py-3 ${isActive('/notices') ? 'bg-teal/10 text-teal-dark' : ''}`} onClick={closeMobile}>Announcements {noticeCount > 0 && <span className="ml-1 rounded-full bg-teal px-2 py-0.5 text-xs text-navy">{noticeCount}</span>}</Link><Link to="/book" className="mt-2 rounded-xl bg-navy px-3 py-3 text-center text-white" onClick={closeMobile}>Book a consultation</Link></div></div>}
 
       {searchOpen && <div className="absolute right-6 top-full mt-3 w-[min(28rem,calc(100vw-3rem))] rounded-2xl border border-navy/5 bg-white p-4 shadow-2xl shadow-navy/15 lg:right-10" role="dialog" aria-label="Search colleges"><div className="flex items-center gap-2 rounded-xl border border-navy/10 bg-slate px-3"><Search size={17} className="text-navy/45" /><input id="college-search" className="min-w-0 flex-1 bg-transparent px-2 py-3 text-sm outline-none" value={search} onChange={updateSearch} placeholder="Search colleges, cities, or streams" autoComplete="off" /><button type="button" onClick={closeSearch} aria-label="Close search"><X size={17} /></button></div>{searchLoading && <p className="flex items-center gap-2 px-2 py-4 text-sm text-navy/50"><LoaderCircle className="animate-spin" size={16} /> Searching colleges...</p>}{searchError && <p className="px-2 py-4 text-sm font-semibold text-red-700" role="alert">{searchError}</p>}{!searchLoading && !searchError && search.trim() && !results.length && <p className="px-2 py-4 text-sm text-navy/50">No colleges matched that search.</p>}{results.length > 0 && <div className="mt-2 grid gap-1">{results.map((college) => <button type="button" className="rounded-xl px-3 py-3 text-left hover:bg-teal/10" key={college._id} onClick={() => chooseResult(college._id)}><span className="block font-bold text-navy">{college.name}</span><span className="mt-1 block text-xs text-navy/50">{[college.city, college.state, college.country].filter(Boolean).join(', ')} <span className="ml-1 rounded-full bg-teal/15 px-2 py-0.5 font-semibold text-teal-dark">{college.stream || college.course}</span></span></button>)}</div>}</div>}
     </nav>

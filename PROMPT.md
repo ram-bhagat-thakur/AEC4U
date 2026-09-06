@@ -1,34 +1,41 @@
 Role & Task:
-Act as a Principal Full-Stack MERN Developer. Fix all UI bugs, missing frontend controls, navigation routing errors, form field mismatches, and complete full Admin CRUD management across the "Education Consultancy For You" application.
+Act as a Principal Full-Stack MERN Developer. Refine navigation UI, complete dynamic database rendering, expand Admin CRUD forms, build full Notice pages and pagination, and clean up unnecessary topbar elements for "Education Consultancy For You".
 
 ---
 
-### Core Bug Fixes & Feature Enhancements
+### Key Requirements & Fixes
 
-1. Footer & Navigation Fixes (`Navbar.jsx` & `Footer.jsx`):
-   - Admin Links: Add "Admin Login" links in `Footer.jsx` (under a dedicated "Internal / Portal" column) and in `HeaderTopBar.jsx`.
-   - Navbar Active Tab Highlight: Fix `Navbar.jsx` highlighting logic so ONLY the current route is active (compare `location.pathname` precisely instead of triggering active styling on all links).
+1. Notice Module Upgrades (`Notices.jsx` & `NoticeDetail.jsx`):
+   - Dynamic Full Notice Page: Ensure `/notices/:id` fetches and renders full content dynamically instead of showing "Notice details are coming next."
+   - Notice Pagination: Implement client/server pagination on `/notices` (e.g., 6–9 notices per page) with Previous/Next controls.
 
-2. Admin Workspace Enhancements (`AdminDashboard.jsx`, `/server/routes/`):
-   - Admin Registration: Add a toggle on `/admin/login` or build a `/admin/register` page guarded by a Secret Admin Passcode (e.g., `ADMIN_SECRET_KEY`).
-   - Notice CRUD Operations: In `Notice publisher`, add Edit and Delete buttons for each item in the "PUBLISHED FEED" sidebar (`PUT /api/notices/:id` & `DELETE /api/notices/:id`).
-   - College CRUD Operations: Add a complete "College Manager" tab in the Admin Dashboard with forms to create, update, and delete colleges (`POST`, `PUT`, `DELETE /api/colleges`).
-   - College Direct Inquiry Mapping: When a student fills out a consultation form from a specific college detail page (`/colleges/:id`), capture the `collegeName` and `collegeId` in the lead submission and render it in the Admin Lead Manager table.
+2. Navigation & Top Bar Cleanup (`Navbar.jsx` & `HeaderTopBar.jsx`):
+   - Remove Redundant Navbar Dropdowns: Remove dropdown menus from "Study in India" and "Study Abroad" since page-level filters handle selection. Convert them into direct clean links (`/colleges` and `/abroad`).
+   - Top Bar Optimization: Remove "NMC portal" link from the top bar. Replace it with a useful quick link like "Latest Notices" or "Direct Call".
 
-3. Student Notices Experience (`Notices.jsx` & `NoticeDetail.jsx`):
-   - User Notice Viewing: Ensure clicking any notice card opens a full notice detail view modal or navigates to `/notices/:id` displaying full article body text, tags, and a direct inquiry CTA.
+3. Dynamic Study Abroad Streams (`Abroad.jsx`):
+   - All Stream Support: Remove hardcoded Medical-only restriction in `Abroad.jsx`. Fetch and display all streams (Engineering, Management, Law, Medical, etc.) from the backend database according to admin-entered data.
 
-4. Search & Filter Normalization (`Colleges.jsx` & Backend Queries):
-   - Flexible Search Filters: Modify the frontend and Express backend regex query so users don't need exact capitalizations or full string matches for Country, State, or Budget filters (e.g., matching "India" when searching "ind", handling flexible budget inputs without breaking results).
+4. Reviews Page Enhancement (`Reviews.jsx`):
+   - Review Submission Control: Add a prominent "Write a Review" / "Submit Review" button on `/reviews` that opens a modal with a form (Name, Course/Stream, Rating, Review Body) to send a `POST /api/reviews` request.
 
-5. Expanded Streams & Admin-Managed Abroad Destinations (`Exams.jsx` & `Abroad.jsx`):
-   - Multi-Stream Expansion: Ensure Exam Hub and Abroad pages support all streams (Medical, Engineering, Management, Law, Arts & Science, Abroad Exams) with dedicated tabs.
-   - Admin-Managed Destinations: Enable admins to dynamically add new study abroad countries via the College/Destination CRUD manager.
+5. Footer Information Pages (`Footer.jsx` & Policy Pages):
+   - Mandatory Legal & Info Links: Under the Footer structure, add direct routes and dedicated pages for:
+     * About Us (`/about`)
+     * Privacy Policy (`/privacy-policy`)
+     * Terms of Service (`/terms`)
+     * Contact Us (`/contact`)
 
-6. Reviews, Share Buttons & Form Consistency (`Reviews.jsx`, `Home.jsx`, `Booking.jsx`):
-   - Review Form Navigation: Add a visible "Write a Review" / "Share Experience" button on `/reviews` that smoothly scrolls or opens the review form modal. Fix the share button using standard Web Share API (`navigator.share`) or clipboard fallback.
-   - Email Input Standardization: Add an optional/required `Email` input field to ALL booking forms (`Home.jsx`, `Booking.jsx`, Modal, and College Detail page) so leads captured on the backend always include the email field expected in the Admin Lead Manager table.
+6. Admin Lead Manager Controls (`AdminDashboard.jsx` / `LeadManager.jsx`):
+   - Delete Lead Capability: Add a "Delete" button (`DELETE /api/leads/:id`) for each lead row.
+   - Excel Export Functionality: Add an "Export to Excel / CSV" button to download lead table data formatted as `.csv`.
 
-7. Tools Navigation & Landing Page Fixes (`Home.jsx` & `Tools.jsx`):
-   - Tool Cards Navigation: Make tool cards on `Home.jsx` ("NEET rank predictor", "College finder", "Fee calculator") directly navigate to `/tools` with the relevant tab auto-selected.
-   - Clickable College Cards in Tools: Make college cards returned inside the College Finder tool directly clickable, navigating to their respective `/colleges/:id` page.
+7. Admin College Manager Field Expansion (`CollegeManager.jsx` & Backend Model):
+   - Schema & Form Parity: Expand the "Add / Edit College" form fields in `AdminDashboard.jsx` to match all visual cards on `CollegeDetail.jsx`:
+     * Tuition Fee & Hostel / Mess Fee
+     * Duration (e.g., "5.5 years", "4 years")
+     * Recognitions & Accreditation tags (e.g., NMC, NAAC A++, WDOMS)
+     * Cutoff Exam & Stored Cutoff Range (e.g., "NEET UG", "650-590")
+     * Medium of Instruction (e.g., "English")
+     * Total Seats available (e.g., "250 MBBS seats")
+     * Official Admission Portal URL

@@ -3,6 +3,7 @@ import {
   Check,
   CheckCircle2,
   ClipboardList,
+  Download,
   Edit3,
   FileText,
   LogOut,
@@ -35,10 +36,18 @@ const emptyCollege = {
   stream: "",
   courseDurationYears: 1,
   collegeType: "Private",
+  tuitionFee: "",
+  hostelFee: "",
   totalPackageCost: "",
+  accreditationTags: "",
+  cutoffExam: "",
+  cutoffScore: "",
+  mediumOfInstruction: "",
+  seatMatrix: "",
   description: "",
   imageUrl: "",
   officialWebsiteUrl: "",
+  officialPortalUrl: "",
 };
 
 async function apiRequest(path, token, options = {}) {
@@ -108,6 +117,26 @@ function AdminDashboard() {
     } catch (error) {
       setStatus(error.message);
     }
+  }
+  async function deleteLead(id) {
+    try {
+      await apiRequest(`/bookings/${id}`, token, { method: "DELETE" });
+      setLeads(leads.filter((lead) => lead._id !== id));
+      setStatus("Lead deleted.");
+    } catch (error) {
+      setStatus(error.message);
+    }
+  }
+  function exportLeads() {
+    const headers = ["Name", "Email", "Phone", "State", "College", "Course", "Budget", "Status"];
+    const rows = leads.map((lead) => [lead.name, lead.email, lead.phone, lead.state, lead.collegeName, lead.courseInterest, lead.budgetRange, lead.status]);
+    const csv = [headers, ...rows].map((row) => row.map((value) => `"${String(value || "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "aec4u-leads.csv";
+    link.click();
+    URL.revokeObjectURL(url);
   }
   async function moderateReview(id, isApproved) {
     try {
@@ -180,10 +209,13 @@ function AdminDashboard() {
       const payload = {
         ...college,
         courseDurationYears: Number(college.courseDurationYears),
+        tuitionFee: college.tuitionFee === "" ? undefined : Number(college.tuitionFee),
+        hostelFee: college.hostelFee === "" ? undefined : Number(college.hostelFee),
         totalPackageCost:
           college.totalPackageCost === ""
             ? undefined
             : Number(college.totalPackageCost),
+        accreditationTags: college.accreditationTags.split(",").map((tag) => tag.trim()).filter(Boolean),
       };
       const saved = await apiRequest(
         editingCollegeId ? `/colleges/${editingCollegeId}` : "/colleges",
@@ -299,7 +331,7 @@ function AdminDashboard() {
                 />
               )}
               {activeTab === "leads" && (
-                <LeadManager leads={leads} updateLead={updateLead} />
+                <LeadManager leads={leads} updateLead={updateLead} deleteLead={deleteLead} exportLeads={exportLeads} />
               )}
               {activeTab === "reviews" && (
                 <ReviewManager
@@ -424,14 +456,14 @@ function Overview({ leads, notices, pendingReviews, newLeads, setActiveTab }) {
   );
 }
 
-function LeadManager({ leads, updateLead }) {
+function LeadManager({ leads, updateLead, deleteLead, exportLeads }) {
   return (
     <div>
       <div className="mb-8">
         <p className="text-sm text-navy/50">
           Follow up, qualify, and keep context close.
         </p>
-        <h2 className="mt-1 font-display text-4xl font-bold">Lead manager</h2>
+        <div className="flex flex-wrap items-end justify-between gap-4"><h2 className="mt-1 font-display text-4xl font-bold">Lead manager</h2><button className="flex items-center gap-2 rounded-xl bg-navy px-4 py-3 text-sm font-bold text-white hover:bg-teal hover:text-navy" type="button" onClick={exportLeads}><Download size={16} /> Export CSV</button></div>
       </div>
       <div className="overflow-hidden rounded-3xl bg-white shadow-sm">
         <div className="hidden grid-cols-[1.2fr_1fr_1fr_1fr] gap-4 border-b border-navy/10 px-6 py-4 text-xs font-bold uppercase tracking-wider text-navy/40 md:grid">
@@ -481,6 +513,7 @@ function LeadManager({ leads, updateLead }) {
                 <option>In Progress</option>
                 <option>Enrolled</option>
               </select>
+              <button className="flex items-center gap-2 text-sm font-bold text-red-700 md:col-start-4" type="button" onClick={() => deleteLead(lead._id)}><Trash2 size={15} /> Delete</button>
             </div>
           ))
         ) : (
@@ -710,7 +743,7 @@ function CollegeManager({
   const update = (event) =>
     setCollege({ ...college, [event.target.name]: event.target.value });
   const edit = (item) => {
-    setCollege({ ...emptyCollege, ...item });
+    setCollege({ ...emptyCollege, ...item, accreditationTags: (item.accreditationTags || []).join(", ") });
     setEditingCollegeId(item._id);
   };
   return (
@@ -778,7 +811,29 @@ function CollegeManager({
                 onChange={update}
                 placeholder="Total package cost"
               />
+              <input
+                className="rounded-xl border border-navy/10 bg-slate px-4 py-3 text-sm outline-none focus:border-teal"
+                type="number"
+                min="0"
+                name="tuitionFee"
+                value={college.tuitionFee}
+                onChange={update}
+                placeholder="Tuition fee"
+              />
+              <input
+                className="rounded-xl border border-navy/10 bg-slate px-4 py-3 text-sm outline-none focus:border-teal"
+                type="number"
+                min="0"
+                name="hostelFee"
+                value={college.hostelFee}
+                onChange={update}
+                placeholder="Hostel / mess fee"
+              />
             </div>
+            <input className="rounded-xl border border-navy/10 bg-slate px-4 py-3 text-sm outline-none focus:border-teal" name="accreditationTags" value={college.accreditationTags} onChange={update} placeholder="Recognitions, comma separated (NMC, NAAC A++, WDOMS)" />
+            <div className="grid gap-3 sm:grid-cols-2"><input className="rounded-xl border border-navy/10 bg-slate px-4 py-3 text-sm outline-none focus:border-teal" name="cutoffExam" value={college.cutoffExam} onChange={update} placeholder="Cutoff exam (e.g. NEET UG)" /><input className="rounded-xl border border-navy/10 bg-slate px-4 py-3 text-sm outline-none focus:border-teal" name="cutoffScore" value={college.cutoffScore} onChange={update} placeholder="Stored cutoff range (e.g. 650-590)" /></div>
+            <div className="grid gap-3 sm:grid-cols-2"><input className="rounded-xl border border-navy/10 bg-slate px-4 py-3 text-sm outline-none focus:border-teal" name="mediumOfInstruction" value={college.mediumOfInstruction} onChange={update} placeholder="Medium of instruction" /><input className="rounded-xl border border-navy/10 bg-slate px-4 py-3 text-sm outline-none focus:border-teal" name="seatMatrix" value={college.seatMatrix} onChange={update} placeholder="Total seats available" /></div>
+            <input className="rounded-xl border border-navy/10 bg-slate px-4 py-3 text-sm outline-none focus:border-teal" name="officialPortalUrl" value={college.officialPortalUrl} onChange={update} placeholder="Official admission portal URL" type="url" />
             <textarea
               className="min-h-28 rounded-xl border border-navy/10 bg-slate px-4 py-3 text-sm outline-none focus:border-teal"
               name="description"

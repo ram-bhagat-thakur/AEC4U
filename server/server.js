@@ -8,6 +8,7 @@ const bookingRoutes = require('./routes/bookings');
 const collegeRoutes = require('./routes/colleges');
 const reviewRoutes = require('./routes/reviews');
 const noticeRoutes = require('./routes/notices');
+const adminRoutes = require('./routes/admin');
 
 dotenv.config({ path: path.resolve(__dirname, '.env') });
 
@@ -22,6 +23,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.use('/api/admin', authRoutes);
+app.use('/api/admin/manage', adminRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/colleges', collegeRoutes);
 app.use('/api/reviews', reviewRoutes);

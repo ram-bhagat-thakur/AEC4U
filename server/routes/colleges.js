@@ -27,6 +27,7 @@ router.get('/', async (req, res) => {
   if (req.query.stream && req.query.stream.trim()) filter.stream = new RegExp(escapeRegex(req.query.stream.trim()), 'i');
   if (req.query.collegeType && req.query.collegeType.trim()) filter.collegeType = new RegExp(escapeRegex(req.query.collegeType.trim()), 'i');
   if (req.query.type && req.query.type.trim()) filter.collegeType = new RegExp(escapeRegex(req.query.type.trim()), 'i');
+  if (req.query.preferenceTier && req.query.preferenceTier.trim()) filter.preferenceTier = req.query.preferenceTier.trim();
 
   if (req.query.search && req.query.search.trim()) {
     const search = new RegExp(escapeRegex(req.query.search.trim()), 'i');

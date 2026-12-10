@@ -284,3 +284,51 @@ Step 3: Expand College Manager & Lead Management Options
 Step 4: Footer Legal Pages, Review Submission & Dynamic Abroad Streams
 
 "Read @PROMPT.md. Ensure Abroad.jsx dynamically displays all college streams from the database (not just Medical). Add a 'Submit Review' button and submission modal on /reviews. Create basic pages for About Us, Privacy Policy, and Terms, and link them properly in Footer.jsx."
+
+
+
+
+### 4th Phase
+
+
+
+Markdown
+Role & Task:
+Act as a Principal Full-Stack MERN Developer. Refine top navigation dropdown structure, add a visitor review submission form directly below the review carousel, and expand the admin college manager with a preference/featured flag to control top recognized pathway colleges dynamically.
+
+---
+
+### Key Requirements & Technical Fixes
+
+1. Navigation Consolidation (`Navbar.jsx`):
+   - Merge "Exam Hub", "College Finder", and "Tools" into a single dropdown menu labeled "Student Tools" (or "Guidance & Tools").
+   - Dropdown options should cleanly navigate to:
+     * Exam Hub (`/exams`)
+     * College Finder (`/tools?tab=finder`)
+     * Rank Predictor & Calculators (`/tools`)
+
+2. Interactive Student Review Submission (`Home.jsx` / `Reviews.jsx`):
+   - Add a visible "Share Your Experience" / "Submit Review" button right below the student review testimonial card section.
+   - Clicking this button opens a modal form allowing visitors to enter:
+     * Full Name
+     * Course / College / Stream
+     * Rating (1–5 Stars)
+     * Testimonial / Review Text
+   - Submit handler posts to `POST /api/reviews` and marks status as pending for admin approval.
+
+3. Admin College Curation & Top Recognized Colleges (`CollegeManager.jsx`, Backend Schema, Home/Abroad Feed):
+   - Database Schema Expansion: Add a `isFeatured` (boolean) or `preferenceTier` (dropdown string: `Standard`, `Top Recognized Pathway`, `Featured`) field to the College model (`/server/models/College.js`).
+   - Admin Form Dropdown: In the Admin College Manager form (`AdminDashboard.jsx`), add a dropdown field labeled "College Category / Placement Preference" with options like `Standard Listing`, `Top Recognized Pathway`, or `Featured Home`.
+   - Dynamic Component Query: Update the home and abroad pages to filter top-recognized pathway cards directly from the database using this setting (`isFeatured: true` or `preferenceTier: "Top Recognized Pathway"`).
+Step-by-Step Execution Plan
+Step 1: Merge Navigation Links into a Single Dropdown
+
+"Read @PROMPT.md. In Navbar.jsx, replace the separate links for Exam Hub and College Finder with a single dropdown named 'Guidance & Tools' containing Exam Hub, College Finder, and Student Tools."
+
+Step 2: Add Review Submission Trigger Below Testimonial Section
+
+"Read @PROMPT.md. Update Home.jsx so a 'Submit your thoughts' / 'Write a review' button appears directly beneath the student testimonial card. Connect it to a review submission modal that sends a POST /api/reviews request."
+
+Step 3: Add Admin College Preference Field & Dynamic Section Filtering
+
+"Read @PROMPT.md. Add a preferenceTier field to the College schema and express routes. Update AdminDashboard.jsx to include a dropdown for 'College Preference Tier' when adding/editing a college, and update the home page so the 'Top Recognized Pathway Colleges' section renders colleges marked with this preference."

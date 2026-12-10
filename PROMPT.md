@@ -1,41 +1,27 @@
 Role & Task:
-Act as a Principal Full-Stack MERN Developer. Refine navigation UI, complete dynamic database rendering, expand Admin CRUD forms, build full Notice pages and pagination, and clean up unnecessary topbar elements for "Education Consultancy For You".
+Act as a Principal Full-Stack MERN Developer. Refine top navigation dropdown structure, add a visitor review submission form directly below the review carousel, and expand the admin college manager with a preference/featured flag to control top recognized pathway colleges dynamically.
 
 ---
 
-### Key Requirements & Fixes
+### Key Requirements & Technical Fixes
 
-1. Notice Module Upgrades (`Notices.jsx` & `NoticeDetail.jsx`):
-   - Dynamic Full Notice Page: Ensure `/notices/:id` fetches and renders full content dynamically instead of showing "Notice details are coming next."
-   - Notice Pagination: Implement client/server pagination on `/notices` (e.g., 6–9 notices per page) with Previous/Next controls.
+1. Navigation Consolidation (`Navbar.jsx`):
+   - Merge "Exam Hub", "College Finder", and "Tools" into a single dropdown menu labeled "Student Tools" (or "Guidance & Tools").
+   - Dropdown options should cleanly navigate to:
+     * Exam Hub (`/exams`)
+     * College Finder (`/tools?tab=finder`)
+     * Rank Predictor & Calculators (`/tools`)
 
-2. Navigation & Top Bar Cleanup (`Navbar.jsx` & `HeaderTopBar.jsx`):
-   - Remove Redundant Navbar Dropdowns: Remove dropdown menus from "Study in India" and "Study Abroad" since page-level filters handle selection. Convert them into direct clean links (`/colleges` and `/abroad`).
-   - Top Bar Optimization: Remove "NMC portal" link from the top bar. Replace it with a useful quick link like "Latest Notices" or "Direct Call".
+2. Interactive Student Review Submission (`Home.jsx` / `Reviews.jsx`):
+   - Add a visible "Share Your Experience" / "Submit Review" button right below the student review testimonial card section.
+   - Clicking this button opens a modal form allowing visitors to enter:
+     * Full Name
+     * Course / College / Stream
+     * Rating (1–5 Stars)
+     * Testimonial / Review Text
+   - Submit handler posts to `POST /api/reviews` and marks status as pending for admin approval.
 
-3. Dynamic Study Abroad Streams (`Abroad.jsx`):
-   - All Stream Support: Remove hardcoded Medical-only restriction in `Abroad.jsx`. Fetch and display all streams (Engineering, Management, Law, Medical, etc.) from the backend database according to admin-entered data.
-
-4. Reviews Page Enhancement (`Reviews.jsx`):
-   - Review Submission Control: Add a prominent "Write a Review" / "Submit Review" button on `/reviews` that opens a modal with a form (Name, Course/Stream, Rating, Review Body) to send a `POST /api/reviews` request.
-
-5. Footer Information Pages (`Footer.jsx` & Policy Pages):
-   - Mandatory Legal & Info Links: Under the Footer structure, add direct routes and dedicated pages for:
-     * About Us (`/about`)
-     * Privacy Policy (`/privacy-policy`)
-     * Terms of Service (`/terms`)
-     * Contact Us (`/contact`)
-
-6. Admin Lead Manager Controls (`AdminDashboard.jsx` / `LeadManager.jsx`):
-   - Delete Lead Capability: Add a "Delete" button (`DELETE /api/leads/:id`) for each lead row.
-   - Excel Export Functionality: Add an "Export to Excel / CSV" button to download lead table data formatted as `.csv`.
-
-7. Admin College Manager Field Expansion (`CollegeManager.jsx` & Backend Model):
-   - Schema & Form Parity: Expand the "Add / Edit College" form fields in `AdminDashboard.jsx` to match all visual cards on `CollegeDetail.jsx`:
-     * Tuition Fee & Hostel / Mess Fee
-     * Duration (e.g., "5.5 years", "4 years")
-     * Recognitions & Accreditation tags (e.g., NMC, NAAC A++, WDOMS)
-     * Cutoff Exam & Stored Cutoff Range (e.g., "NEET UG", "650-590")
-     * Medium of Instruction (e.g., "English")
-     * Total Seats available (e.g., "250 MBBS seats")
-     * Official Admission Portal URL
+3. Admin College Curation & Top Recognized Colleges (`CollegeManager.jsx`, Backend Schema, Home/Abroad Feed):
+   - Database Schema Expansion: Add a `isFeatured` (boolean) or `preferenceTier` (dropdown string: `Standard`, `Top Recognized Pathway`, `Featured`) field to the College model (`/server/models/College.js`).
+   - Admin Form Dropdown: In the Admin College Manager form (`AdminDashboard.jsx`), add a dropdown field labeled "College Category / Placement Preference" with options like `Standard Listing`, `Top Recognized Pathway`, or `Featured Home`.
+   - Dynamic Component Query: Update the home and abroad pages to filter top-recognized pathway cards directly from the database using this setting (`isFeatured: true` or `preferenceTier: "Top Recognized Pathway"`).

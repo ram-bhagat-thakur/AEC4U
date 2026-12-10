@@ -8,6 +8,12 @@ const collegeSchema = new mongoose.Schema(
     city: { type: String, trim: true },
     course: { type: String, required: true, trim: true },
     stream: { type: String, required: true, trim: true },
+    preferenceTier: {
+      type: String,
+      enum: ['Standard', 'Top Recognized Pathway', 'Featured'],
+      default: 'Standard',
+      trim: true,
+    },
     courseDurationYears: { type: Number, required: true, min: 1, max: 12 },
     collegeType: { type: String, enum: ['Government', 'Private', 'Deemed'], trim: true },
     tuitionFee: { type: Number, min: 0 },

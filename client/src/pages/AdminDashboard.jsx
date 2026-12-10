@@ -34,6 +34,7 @@ const emptyCollege = {
   city: "",
   course: "",
   stream: "",
+  preferenceTier: "Standard",
   courseDurationYears: 1,
   collegeType: "Private",
   tuitionFee: "",
@@ -830,6 +831,7 @@ function CollegeManager({
                 placeholder="Hostel / mess fee"
               />
             </div>
+            <label className="grid gap-2 text-sm font-semibold">College Preference Tier<select className="rounded-xl border border-navy/10 bg-slate px-4 py-3 font-normal" name="preferenceTier" value={college.preferenceTier} onChange={update}><option>Standard</option><option>Top Recognized Pathway</option><option>Featured</option></select></label>
             <input className="rounded-xl border border-navy/10 bg-slate px-4 py-3 text-sm outline-none focus:border-teal" name="accreditationTags" value={college.accreditationTags} onChange={update} placeholder="Recognitions, comma separated (NMC, NAAC A++, WDOMS)" />
             <div className="grid gap-3 sm:grid-cols-2"><input className="rounded-xl border border-navy/10 bg-slate px-4 py-3 text-sm outline-none focus:border-teal" name="cutoffExam" value={college.cutoffExam} onChange={update} placeholder="Cutoff exam (e.g. NEET UG)" /><input className="rounded-xl border border-navy/10 bg-slate px-4 py-3 text-sm outline-none focus:border-teal" name="cutoffScore" value={college.cutoffScore} onChange={update} placeholder="Stored cutoff range (e.g. 650-590)" /></div>
             <div className="grid gap-3 sm:grid-cols-2"><input className="rounded-xl border border-navy/10 bg-slate px-4 py-3 text-sm outline-none focus:border-teal" name="mediumOfInstruction" value={college.mediumOfInstruction} onChange={update} placeholder="Medium of instruction" /><input className="rounded-xl border border-navy/10 bg-slate px-4 py-3 text-sm outline-none focus:border-teal" name="seatMatrix" value={college.seatMatrix} onChange={update} placeholder="Total seats available" /></div>

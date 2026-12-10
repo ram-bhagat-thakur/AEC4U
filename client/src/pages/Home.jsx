@@ -11,8 +11,9 @@ import {
   ShieldCheck,
   Sparkles,
   Star,
+  X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 const universities = [
@@ -46,13 +47,6 @@ const universities = [
 ];
 
 const reviews = [
-  {
-    quote:
-      "The team helped me compare real costs and recognition before I applied. I arrived in Tbilisi with a plan, not a pile of tabs.",
-    name: "Ananya Sharma",
-    detail: "Medicine, Tbilisi State Medical University",
-    initials: "AS",
-  },
   {
     quote:
       "From NEET counselling to my visa file, every next step was explained in plain language. That made the decision feel possible.",
@@ -89,6 +83,13 @@ const toolCards = [
     icon: CircleDollarSign,
   },
 ];
+const initialReviewForm = {
+  name: "",
+  university: "",
+  course: "",
+  rating: 5,
+  content: "",
+};
 
 function Home() {
   const [lead, setLead] = useState({
@@ -107,6 +108,23 @@ function Home() {
     country: "All destinations",
   });
   const [reviewIndex, setReviewIndex] = useState(0);
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [reviewForm, setReviewForm] = useState(initialReviewForm);
+  const [reviewStatus, setReviewStatus] = useState("");
+  const [featuredColleges, setFeaturedColleges] = useState([]);
+
+  useEffect(() => {
+    fetch(
+      `${import.meta.env.VITE_API_URL || "http://localhost:5000/api"}/colleges?preferenceTier=${encodeURIComponent("Top Recognized Pathway")}&page=1&limit=3`,
+    )
+      .then((response) =>
+        response.ok
+          ? response.json()
+          : Promise.reject(new Error("Unable to load featured colleges")),
+      )
+      .then((data) => setFeaturedColleges(data.colleges || []))
+      .catch(() => setFeaturedColleges([]));
+  }, []);
 
   const filteredUniversities = universities.filter((university) => {
     const courseMatch =
@@ -150,6 +168,35 @@ function Home() {
     } catch {
       setLeadStatus(
         "We could not connect right now. Please call +91 98765 43210.",
+      );
+    }
+  }
+
+  function updateReview(event) {
+    setReviewForm({ ...reviewForm, [event.target.name]: event.target.value });
+  }
+
+  async function submitReview(event) {
+    event.preventDefault();
+    setReviewStatus("Submitting your review...");
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL || "http://localhost:5000/api"}/reviews`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...reviewForm,
+            rating: Number(reviewForm.rating),
+          }),
+        },
+      );
+      if (!response.ok) throw new Error("Request failed");
+      setReviewStatus("Thanks. Your review is pending admin approval.");
+      setReviewForm(initialReviewForm);
+    } catch {
+      setReviewStatus(
+        "We could not submit your review right now. Please try again.",
       );
     }
   }
@@ -357,12 +404,12 @@ function Home() {
               >
                 {description}
               </p>
-                <Link
+              <Link
                 className={`mt-7 inline-block text-sm font-bold ${index === 1 ? "text-teal" : "text-teal-dark"}`}
-                  to={`/tools?tool=${tool}`}
+                to={`/tools?tool=${tool}`}
               >
                 Try it <ArrowRight className="ml-1 inline" size={15} />
-                </Link>
+              </Link>
             </div>
           ))}
         </div>
@@ -510,57 +557,65 @@ function Home() {
           </Link>
         </div>
         <div className="grid gap-5 lg:grid-cols-3">
-          {universities.map((university) => (
+          {featuredColleges.map((college) => (
             <article
               className="overflow-hidden rounded-3xl bg-white shadow-sm"
-              key={university.name}
+              key={college._id}
             >
-              <div
-                className={`flex h-36 items-end justify-between p-5 ${university.tone}`}
-              >
+              <div className="flex h-36 items-end justify-between bg-[#dcefeb] p-5">
                 <span className="rounded-full bg-white/80 px-3 py-1 text-xs font-bold text-teal-dark">
-                  NMC / WHO check
+                  Top recognized pathway
                 </span>
                 <MapPin className="text-navy/45" size={28} />
               </div>
               <div className="p-6">
                 <p className="text-xs font-bold uppercase tracking-wider text-teal-dark">
-                  {university.country}
+                  {college.country}
                 </p>
                 <h3 className="mt-2 font-display text-xl font-bold">
-                  {university.name}
+                  {college.name}
                 </h3>
-                <p className="mt-1 text-sm text-navy/55">{university.course}</p>
+                <p className="mt-1 text-sm text-navy/55">{college.course}</p>
                 <div className="mt-5 grid grid-cols-3 gap-2 border-y border-navy/10 py-4 text-xs">
                   <span>
                     <strong className="block text-sm text-navy">
-                      {university.fee}
+                      {college.totalPackageCost
+                        ? `Rs ${college.totalPackageCost.toLocaleString("en-IN")}`
+                        : "On request"}
                     </strong>
                     Estimated cost
                   </span>
                   <span>
                     <strong className="block text-sm text-navy">
-                      {university.rank}
+                      {college.cutoffScore || "Review"}
                     </strong>
-                    World rank
+                    Cutoff
                   </span>
                   <span>
                     <strong className="block text-sm text-navy">
-                      {university.intake}
+                      {college.courseDurationYears
+                        ? `${college.courseDurationYears} yrs`
+                        : "Flexible"}
                     </strong>
-                    Next intake
+                    Duration
                   </span>
                 </div>
                 <Link
                   className="mt-5 block text-sm font-bold text-teal-dark"
-                  to="/book"
+                  to={`/colleges/${college._id}`}
                 >
-                  Check eligibility{" "}
+                  View college details{" "}
                   <ArrowRight className="ml-1 inline" size={15} />
                 </Link>
               </div>
             </article>
           ))}
+          {!featuredColleges.length && (
+            <p className="rounded-2xl bg-white p-6 text-sm text-navy/55 lg:col-span-3">
+              Featured pathway colleges will appear here when an administrator
+              marks them as Top Recognized Pathway.
+            </p>
+          )}
         </div>
       </section>
 
@@ -624,6 +679,118 @@ function Home() {
                 </button>
               </div>
             </div>
+            <div className="mt-6 text-center">
+              <button
+                className="rounded-full bg-teal px-6 py-3 text-sm font-bold text-navy hover:bg-teal-dark"
+                type="button"
+                onClick={() => {
+                  setReviewModalOpen(true);
+                  setReviewStatus("");
+                }}
+              >
+                Submit your thoughts / Write a review
+              </button>
+            </div>
+            {reviewModalOpen && (
+              <div
+                className="fixed inset-0 z-50 grid place-items-center bg-navy/60 p-4"
+                role="presentation"
+                onClick={() => setReviewModalOpen(false)}
+              >
+                <section
+                  className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl bg-white p-7 text-navy shadow-2xl"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="home-review-title"
+                  onClick={(event) => event.stopPropagation()}
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-[.18em] text-teal-dark">
+                        Student voice
+                      </p>
+                      <h2
+                        id="home-review-title"
+                        className="mt-2 font-display text-3xl font-bold"
+                      >
+                        Share your experience
+                      </h2>
+                    </div>
+                    <button
+                      className="grid size-10 place-items-center rounded-full border border-navy/10"
+                      type="button"
+                      onClick={() => setReviewModalOpen(false)}
+                      aria-label="Close review form"
+                    >
+                      <X size={18} />
+                    </button>
+                  </div>
+                  <p className="mt-3 text-sm leading-6 text-navy/60">
+                    Your review will be visible after our team verifies it.
+                  </p>
+                  <form className="mt-6 grid gap-3" onSubmit={submitReview}>
+                    <input
+                      className="rounded-xl border border-navy/10 bg-slate px-4 py-3 text-sm outline-none focus:border-teal"
+                      name="name"
+                      value={reviewForm.name}
+                      onChange={updateReview}
+                      placeholder="Full name"
+                      required
+                    />
+                    <input
+                      className="rounded-xl border border-navy/10 bg-slate px-4 py-3 text-sm outline-none focus:border-teal"
+                      name="university"
+                      value={reviewForm.university}
+                      onChange={updateReview}
+                      placeholder="College or university"
+                      required
+                    />
+                    <input
+                      className="rounded-xl border border-navy/10 bg-slate px-4 py-3 text-sm outline-none focus:border-teal"
+                      name="course"
+                      value={reviewForm.course}
+                      onChange={updateReview}
+                      placeholder="Course / stream"
+                      required
+                    />
+                    <select
+                      className="rounded-xl border border-navy/10 bg-slate px-4 py-3 text-sm"
+                      name="rating"
+                      value={reviewForm.rating}
+                      onChange={updateReview}
+                    >
+                      <option value="5">5 stars</option>
+                      <option value="4">4 stars</option>
+                      <option value="3">3 stars</option>
+                      <option value="2">2 stars</option>
+                      <option value="1">1 star</option>
+                    </select>
+                    <textarea
+                      className="min-h-32 rounded-xl border border-navy/10 bg-slate px-4 py-3 text-sm outline-none focus:border-teal"
+                      name="content"
+                      value={reviewForm.content}
+                      onChange={updateReview}
+                      placeholder="Tell us about your experience"
+                      required
+                    />
+                    <button
+                      className="rounded-xl bg-navy px-5 py-3 text-sm font-bold text-white hover:bg-teal hover:text-navy"
+                      type="submit"
+                    >
+                      Submit review
+                    </button>
+                    {reviewStatus && (
+                      <p
+                        className="text-sm font-semibold text-teal-dark"
+                        role="status"
+                      >
+                        {reviewStatus}
+                      </p>
+                    )}
+                  </form>
+                </section>
+              </div>
+            )}
           </div>
         </div>
       </section>
